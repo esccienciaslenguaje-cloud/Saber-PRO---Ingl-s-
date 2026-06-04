@@ -1,0 +1,876 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrenamiento Saber Pro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .question-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            color: #333;
+        }
+        .options label {
+            display: block;
+            margin-bottom: 12px;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .options label:hover {
+            background-color: #eef;
+        }
+        .options input[type="radio"] {
+            margin-right: 10px;
+        }
+        .feedback-section {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 8px;
+            background-color: #e6f7ff; /* Light blue for feedback */
+            border: 1px solid #b3e0ff;
+            display: none; /* Hidden by default */
+        }
+        .feedback-correct {
+            color: #28a745; /* Green for correct answer */
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .feedback-explanation {
+            color: #333;
+            font-size: 0.95em;
+        }
+        .navigation-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .navigation-buttons button {
+            padding: 12px 25px;
+            margin: 0 8px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.2s;
+        }
+        .navigation-buttons button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .navigation-buttons button:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+        .score-section {
+            margin-top: 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: center;
+            color: #0056b3;
+            display: none;
+            padding: 15px;
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            background-color: #e0f2ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Entrenamiento Saber Pro</h1>
+        
+        <div id="quiz-container">
+            <!-- Questions will be loaded here by JavaScript -->
+        </div>
+
+        <div class="navigation-buttons">
+            <button id="prev-btn" disabled>Anterior</button>
+            <button id="next-btn">Siguiente</button>
+            <button id="submit-quiz-btn" style="display:none;">Finalizar Prueba</button>
+        </div>
+
+        <div class="score-section" id="score-display"></div>
+
+    </div>
+
+    <script>
+        const questions = [
+    {
+        "id": "ING001",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "Why will the library be closed?",
+        "opciones": {
+            "A": "Because of a holiday",
+            "B": "Because of maintenance work",
+            "C": "Because students have exams",
+            "D": "Because new books will arrive"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "The notice states it will close for maintenance work."
+    },
+    {
+        "id": "ING002",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "When can students return books?",
+        "opciones": {
+            "A": "Friday afternoon",
+            "B": "Friday morning",
+            "C": "Saturday morning",
+            "D": "Saturday afternoon"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "The notice says Saturday from 8 a.m. to 12 p.m."
+    },
+    {
+        "id": "ING003",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "When is the meeting?",
+        "opciones": {
+            "A": "Tuesday at 3 p.m.",
+            "B": "Wednesday at 3 p.m.",
+            "C": "Wednesday at 2 p.m.",
+            "D": "Thursday at 3 p.m."
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "The email changes the meeting to Wednesday at 3 p.m."
+    },
+    {
+        "id": "ING004",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "What should Maria bring?",
+        "opciones": {
+            "A": "Laptop",
+            "B": "Textbook",
+            "C": "Project draft",
+            "D": "ID card"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "The email asks her to bring her project draft."
+    },
+    {
+        "id": "ING005",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "Which activity is offered at the camp?",
+        "opciones": {
+            "A": "Tennis",
+            "B": "Volleyball",
+            "C": "Baseball",
+            "D": "Swimming"
+        },
+        "respuesta_correcta": "D",
+        "retroalimentacion": "Swimming is listed in the advertisement."
+    },
+    {
+        "id": "ING006",
+        "competencia": "Vocabulario en contexto",
+        "nivel": "A2",
+        "dificultad": "Medio",
+        "pregunta": "The word 'exhausted' is closest in meaning to:",
+        "opciones": {
+            "A": "Excited",
+            "B": "Tired",
+            "C": "Nervous",
+            "D": "Surprised"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Exhausted means very tired."
+    },
+    {
+        "id": "ING007",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "Why was James exhausted?",
+        "opciones": {
+            "A": "Studying",
+            "B": "Traveling",
+            "C": "Working all day",
+            "D": "Exercising"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "The text says he worked all day."
+    },
+    {
+        "id": "ING008",
+        "competencia": "Vocabulario en contexto",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "The word 'convenient' is closest in meaning to:",
+        "opciones": {
+            "A": "Expensive",
+            "B": "Difficult",
+            "C": "Practical",
+            "D": "Dangerous"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "Convenient means practical or useful."
+    },
+    {
+        "id": "ING009",
+        "competencia": "Información explícita",
+        "nivel": "A2",
+        "dificultad": "Fácil",
+        "pregunta": "Why are online courses convenient?",
+        "opciones": {
+            "A": "Shorter",
+            "B": "Manage schedules",
+            "C": "Fewer assignments",
+            "D": "Easier exams"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Students can manage their schedules."
+    },
+    {
+        "id": "ING010",
+        "competencia": "Vocabulario en contexto",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "The word 'encourage' is closest in meaning to:",
+        "opciones": {
+            "A": "Force",
+            "B": "Prevent",
+            "C": "Motivate",
+            "D": "Ignore"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "Encourage means motivate."
+    },
+    {
+        "id": "ING011",
+        "competencia": "Inferencia",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Why are cities building more bicycle lanes?",
+        "opciones": {
+            "A": "Reduce cars available",
+            "B": "Make cycling safer and attractive",
+            "C": "Increase traffic",
+            "D": "Prevent walking"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "The text links lanes with safety and promotion."
+    },
+    {
+        "id": "ING012",
+        "competencia": "Inferencia",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "What can be inferred about cycling?",
+        "opciones": {
+            "A": "Harmful",
+            "B": "Less popular",
+            "C": "Environmental and personal benefits",
+            "D": "Only for large cities"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "The text mentions health and pollution benefits."
+    },
+    {
+        "id": "ING013",
+        "competencia": "Interpretación",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "The author most likely believes cycling is:",
+        "opciones": {
+            "A": "A positive alternative",
+            "B": "Too dangerous",
+            "C": "More expensive",
+            "D": "Difficult to promote"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Overall tone is positive."
+    },
+    {
+        "id": "ING014",
+        "competencia": "Inferencia",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Why might some students feel isolated?",
+        "opciones": {
+            "A": "Too much travel",
+            "B": "Limited direct interaction",
+            "C": "More subjects",
+            "D": "No technology"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Fewer face-to-face opportunities."
+    },
+    {
+        "id": "ING015",
+        "competencia": "Inferencia",
+        "nivel": "B1",
+        "dificultad": "Fácil",
+        "pregunta": "What is one advantage of online learning?",
+        "opciones": {
+            "A": "Lower tuition",
+            "B": "Easier exams",
+            "C": "Flexibility of location",
+            "D": "Better social relationships"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "Flexibility is explicitly highlighted."
+    },
+    {
+        "id": "ING016",
+        "competencia": "Interpretación global",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Overall message of the text?",
+        "opciones": {
+            "A": "Only disadvantages",
+            "B": "Replace education",
+            "C": "Benefits and challenges",
+            "D": "Unsuitable"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "The text presents both sides."
+    },
+    {
+        "id": "ING017",
+        "competencia": "Inferencia",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Why do governments support community gardens?",
+        "opciones": {
+            "A": "Large profits",
+            "B": "Reduce schools",
+            "C": "Positive community contribution",
+            "D": "Replace parks"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "They improve well-being."
+    },
+    {
+        "id": "ING018",
+        "competencia": "Inferencia",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "What can be inferred about community gardens?",
+        "opciones": {
+            "A": "Only for farmers",
+            "B": "Strengthen social connections",
+            "C": "Expensive",
+            "D": "Unpopular"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "They build relationships."
+    },
+    {
+        "id": "ING019",
+        "competencia": "Interpretación contextual",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "'Share knowledge' suggests people:",
+        "opciones": {
+            "A": "Learn from one another",
+            "B": "Sell products",
+            "C": "Compete",
+            "D": "Study at universities"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Knowledge sharing implies mutual learning."
+    },
+    {
+        "id": "ING020",
+        "competencia": "Interpretación de postura",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "The author's attitude is:",
+        "opciones": {
+            "A": "Negative",
+            "B": "Uninterested",
+            "C": "Supportive",
+            "D": "Critical"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "The text presents benefits positively."
+    },
+    {
+        "id": "ING021",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Fácil",
+        "pregunta": "Main purpose of library message?",
+        "opciones": {
+            "A": "Invite work",
+            "B": "Inform schedule change",
+            "C": "Explain reservations",
+            "D": "Advertise building"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "It announces new hours."
+    },
+    {
+        "id": "ING022",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Fácil",
+        "pregunta": "Intended audience?",
+        "opciones": {
+            "A": "Employees",
+            "B": "Professors",
+            "C": "Students",
+            "D": "Visitors"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "Message begins Dear Students."
+    },
+    {
+        "id": "ING023",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Why was this message written?",
+        "opciones": {
+            "A": "Complain",
+            "B": "Announce improvement",
+            "C": "Request support",
+            "D": "Evaluate students"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "It communicates a service enhancement."
+    },
+    {
+        "id": "ING024",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Fácil",
+        "pregunta": "Purpose of volunteer advertisement?",
+        "opciones": {
+            "A": "Sell products",
+            "B": "Recruit volunteers",
+            "C": "Report problems",
+            "D": "Promote tourism"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "It seeks volunteers."
+    },
+    {
+        "id": "ING025",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Fácil",
+        "pregunta": "Expected action from readers?",
+        "opciones": {
+            "A": "Buy equipment",
+            "B": "Donate money",
+            "C": "Participate",
+            "D": "Complain"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "Readers are invited to join."
+    },
+    {
+        "id": "ING026",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Tone of advertisement?",
+        "opciones": {
+            "A": "Encouraging",
+            "B": "Angry",
+            "C": "Sarcastic",
+            "D": "Pessimistic"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Language motivates participation."
+    },
+    {
+        "id": "ING027",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Why did the author write the text?",
+        "opciones": {
+            "A": "Explain a trend",
+            "B": "Criticize technology",
+            "C": "Advertise supplies",
+            "D": "Compare industries"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "The text informs about workplace practices."
+    },
+    {
+        "id": "ING028",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Who would be interested?",
+        "opciones": {
+            "A": "People interested in workplace practices",
+            "B": "Athletes",
+            "C": "Tourists",
+            "D": "Musicians"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "The topic is office document management."
+    },
+    {
+        "id": "ING029",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Author's attitude toward digital documents?",
+        "opciones": {
+            "A": "Supportive",
+            "B": "Negative",
+            "C": "Indifferent",
+            "D": "Confused"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Benefits are emphasized."
+    },
+    {
+        "id": "ING030",
+        "competencia": "Propósito comunicativo",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Main idea?",
+        "opciones": {
+            "A": "Paper is expensive",
+            "B": "Digital documents provide benefits",
+            "C": "Hire more workers",
+            "D": "Technology damages environment"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Central message focuses on benefits."
+    },
+    {
+        "id": "ING031",
+        "competencia": "Lectura crítica",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Best summary of social media text?",
+        "opciones": {
+            "A": "Should be banned",
+            "B": "Advantages and disadvantages",
+            "C": "Only benefits businesses",
+            "D": "Replacing education"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Balanced view of pros and cons."
+    },
+    {
+        "id": "ING032",
+        "competencia": "Lectura crítica",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "What concern do experts express?",
+        "opciones": {
+            "A": "Too little technology",
+            "B": "Reduced direct interaction",
+            "C": "Too many books",
+            "D": "Communication improves quickly"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Concern centers on social interaction."
+    },
+    {
+        "id": "ING033",
+        "competencia": "Lectura crítica",
+        "nivel": "B1/B2",
+        "dificultad": "Difícil",
+        "pregunta": "Which assumption supports experts' concern?",
+        "opciones": {
+            "A": "Face-to-face interaction is valuable",
+            "B": "Technology should be free",
+            "C": "Everyone uses social media",
+            "D": "Online info is always correct"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "The concern assumes direct interaction matters."
+    },
+    {
+        "id": "ING034",
+        "competencia": "Lectura crítica",
+        "nivel": "B1/B2",
+        "dificultad": "Difícil",
+        "pregunta": "Which statement would author agree with?",
+        "opciones": {
+            "A": "Benefits and risks",
+            "B": "Should be eliminated",
+            "C": "Communication was worse",
+            "D": "Misinformation not a problem"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Balanced perspective."
+    },
+    {
+        "id": "ING035",
+        "competencia": "Lectura crítica",
+        "nivel": "B1/B2",
+        "dificultad": "Difícil",
+        "pregunta": "The text is best described as:",
+        "opciones": {
+            "A": "Balanced",
+            "B": "Emotional",
+            "C": "Humorous",
+            "D": "Persuasive"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Both viewpoints are presented."
+    },
+    {
+        "id": "ING036",
+        "competencia": "Lectura crítica",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Main topic of renewable energy text?",
+        "opciones": {
+            "A": "Climate change",
+            "B": "Renewable energy",
+            "C": "Trade",
+            "D": "Transportation"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Topic explicitly stated."
+    },
+    {
+        "id": "ING037",
+        "competencia": "Lectura crítica",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Argument presented by supporters?",
+        "opciones": {
+            "A": "Always inexpensive",
+            "B": "Reduces pollution",
+            "C": "Fossil fuels are green",
+            "D": "Works in all conditions"
+        },
+        "respuesta_correcta": "B",
+        "retroalimentacion": "Supporters highlight environmental benefits."
+    },
+    {
+        "id": "ING038",
+        "competencia": "Lectura crítica",
+        "nivel": "B1",
+        "dificultad": "Medio",
+        "pregunta": "Argument presented by critics?",
+        "opciones": {
+            "A": "Creates pollution",
+            "B": "Increases fossil fuel use",
+            "C": "Installation costs may be high",
+            "D": "Illegal"
+        },
+        "respuesta_correcta": "C",
+        "retroalimentacion": "Critics mention high costs."
+    },
+    {
+        "id": "ING039",
+        "competencia": "Lectura crítica",
+        "nivel": "B1/B2",
+        "dificultad": "Difícil",
+        "pregunta": "What can readers conclude?",
+        "opciones": {
+            "A": "Advantages and limitations",
+            "B": "Eliminate fossil fuels now",
+            "C": "Ineffective",
+            "D": "Governments oppose it"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "Text presents both strengths and weaknesses."
+    },
+    {
+        "id": "ING040",
+        "competencia": "Lectura crítica",
+        "nivel": "B1/B2",
+        "dificultad": "Difícil",
+        "pregunta": "The author's approach is:",
+        "opciones": {
+            "A": "Objective and balanced",
+            "B": "Strongly supportive",
+            "C": "Strongly opposed",
+            "D": "Emotional"
+        },
+        "respuesta_correcta": "A",
+        "retroalimentacion": "The author presents multiple perspectives."
+    }
+];
+        let currentQuestionIndex = 0;
+        let userAnswers = {}; // To store user's selected answers
+        let score = 0;
+
+        const quizContainer = document.getElementById('quiz-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitQuizBtn = document.getElementById('submit-quiz-btn');
+        const scoreDisplay = document.getElementById('score-display');
+
+        function loadQuestion() {
+            const questionData = questions[currentQuestionIndex];
+            quizContainer.innerHTML = `
+                <div class="question-section" id="question-${questionData.id}">
+                    <div class="question-header">
+                        <span>Competencia: ${questionData.competencia}</span>
+                        <span>Nivel: ${questionData.nivel} (${questionData.dificultad})</span>
+                    </div>
+                    <p class="question-text">${currentQuestionIndex + 1}. ${questionData.pregunta}</p>
+                    <div class="options">
+                        ${Object.entries(questionData.opciones).map(([key, value]) => `
+                            <label>
+                                <input type="radio" name="q${questionData.id}" value="${key}"
+                                    ${userAnswers[questionData.id] === key ? 'checked' : ''}>
+                                ${key}) ${value}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="feedback-section" id="feedback-${questionData.id}" style="display:none;">
+                        <p class="feedback-correct">Respuesta correcta: ${questionData.respuesta_correcta}) ${questionData.opciones[questionData.respuesta_correcta]}</p>
+                        <p class="feedback-explanation">Explicación: ${questionData.retroalimentacion}</p>
+                    </div>
+                </div>
+            `;
+
+            // Add event listener for radio button changes to save answer immediately
+            const radioButtons = quizContainer.querySelectorAll(`input[name="q${questionData.id}"]`);
+            radioButtons.forEach(radio => {
+                radio.addEventListener('change', (event) => {
+                    userAnswers[questionData.id] = event.target.value;
+                });
+            });
+
+            updateNavigationButtons();
+        }
+
+        function updateNavigationButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.disabled = currentQuestionIndex === questions.length - 1;
+            
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitQuizBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitQuizBtn.style.display = 'none';
+            }
+
+            scoreDisplay.style.display = 'none'; // Hide score until quiz is submitted
+            hideFeedback();
+        }
+
+        function showFeedback() {
+            const questionData = questions[currentQuestionIndex];
+            const feedbackSection = document.getElementById(`feedback-${questionData.id}`);
+            if (feedbackSection) {
+                feedbackSection.style.display = 'block';
+
+                const selectedOption = userAnswers[questionData.id];
+                const correctOption = questionData.respuesta_correcta;
+
+                const labels = quizContainer.querySelectorAll('.options label');
+                labels.forEach(label => {
+                    const input = label.querySelector('input');
+                    if (input.value === correctOption) {
+                        label.style.backgroundColor = '#d4edda'; // Light green for correct
+                        label.style.borderColor = '#28a745';
+                    } else if (input.value === selectedOption && selectedOption !== correctOption) {
+                        label.style.backgroundColor = '#f8d7da'; // Light red for incorrect selected
+                        label.style.borderColor = '#dc3545';
+                    } else {
+                        label.style.backgroundColor = '';
+                        label.style.borderColor = '';
+                    }
+                });
+            }
+        }
+
+        function hideFeedback() {
+            document.querySelectorAll('.feedback-section').forEach(feedback => {
+                feedback.style.display = 'none';
+            });
+            document.querySelectorAll('.options label').forEach(label => {
+                label.style.backgroundColor = '';
+                label.style.borderColor = '';
+            });
+        }
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            }
+        });
+
+        submitQuizBtn.addEventListener('click', () => {
+            score = 0;
+            questions.forEach(q => {
+                if (userAnswers[q.id] === q.respuesta_correcta) {
+                    score++;
+                }
+            });
+            scoreDisplay.innerText = `Tu puntuación final es: ${score} de ${questions.length}`;
+            scoreDisplay.style.display = 'block';
+            showFeedback(); // Show feedback for the last question after submission
+
+            // After submission, enable feedback viewing for all questions
+            prevBtn.disabled = false;
+            nextBtn.disabled = false;
+            submitQuizBtn.style.display = 'none';
+            
+            // Optionally, change 'Next' button text or behavior to allow reviewing all questions with feedback
+            // You might want to introduce a 'Review Quiz' button here.
+            // For now, navigating through questions will show feedback after submission.
+
+            alert(`¡Prueba finalizada! Tu puntuación es ${score} de ${questions.length}.`);
+        });
+
+        // Initial load
+        loadQuestion();
+    </script>
+</body>
+</html>
